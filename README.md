@@ -72,6 +72,22 @@ value-investing-company-research-skill/
 | 季度跟踪 | `references/research_process_reference.md`、`references/checklists.md` | `assets/quarterly_tracking_template.md`、`assets/thesis_tracking_template.csv` |
 | 输出示例或边界示范 | `references/examples.md`、`references/output_standards.md` | 按用户请求生成结构化 Markdown |
 
+## 资源职责与边界
+
+| 路径 | 职责 | 不承担的职责 |
+|---|---|---|
+| `SKILL.md` | 技能入口、触发边界、工作流导航、质量门槛和安全规则 | 不承载完整教程正文和所有模板细节 |
+| `references/value_investing_company_research_tutorial.md` | 方法论教程和概念解释 | 不作为每次研究必须完整加载的文件 |
+| `references/research_process_reference.md` | 快速参考、资料优先级、初筛和跟踪流程摘要 | 不替代完整深度研究流程 |
+| `references/research_workflow.md` | 深度研究步骤和研究顺序 | 不保存可复制交付模板 |
+| `references/checklists.md` | 研究审查、红旗、价值陷阱和反证清单 | 不定义报告版式 |
+| `references/valuation_framework.md` | 估值方法、三情景、敏感性和安全边际 | 不抓取市场价格或自动计算估值 |
+| `references/output_standards.md` | 输出结构、引用口径、事实/假设/推论分层 | 不替代具体公司研究判断 |
+| `references/examples.md` | 输入输出示例、反例和边界处理示范 | 不提供真实公司的当前投资结论 |
+| `assets/` | 可复制模板、CSV 表头和交付物骨架 | 不包含自动填充后的真实研究数据 |
+| `scripts/` | 辅助生成或验证工具 | 不联网、不抓取数据、不生成投资建议 |
+| `agents/` | 平台展示和默认提示扩展配置 | 不覆盖 `SKILL.md` 的核心行为 |
+
 ## 安装方式
 
 在支持 Agent Skills 的环境中，上传 `value-investing-company-research-skill.zip`。ZIP 内部已经包含单一顶层目录。
@@ -103,6 +119,30 @@ python scripts/create_research_memo.py "Apple Inc." --ticker AAPL --exchange NAS
 ```
 
 生成结果是一个空白 Markdown 研究备忘录模板。该脚本不会提供任何投资判断。
+
+## 脚本契约
+
+`scripts/create_research_memo.py` 只生成空白 Markdown 研究备忘录。它使用 Python 标准库，不联网、不抓取市场数据、不读取财报、不估值、不输出投资判断。
+
+验证命令：
+
+```bash
+python3 scripts/create_research_memo.py "Apple Inc." --ticker AAPL --exchange NASDAQ --currency USD --output /tmp/apple-value-investing-research-memo.md
+```
+
+期望结果：命令输出 `/tmp/apple-value-investing-research-memo.md`，文件内容是空白研究备忘录骨架。
+
+## 平台扩展说明
+
+`agents/openai.yaml` 是 OpenAI 平台展示配置，包含显示名称、短描述、默认提示和隐式调用策略。核心触发、流程、安全边界和输出质量要求仍以 `SKILL.md` 为准。
+
+验证命令：
+
+```bash
+python3 scripts/validate_skill.py
+```
+
+期望结果：`Skill validation passed.`
 
 ## 重要边界
 

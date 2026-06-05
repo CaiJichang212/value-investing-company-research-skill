@@ -4,3 +4,7 @@ interface:
   default_prompt: "请用价值投资公司研究技能分析这家公司，并输出研究结论、估值区间、风险和跟踪清单。"
 policy:
   allow_implicit_invocation: true
+metadata:
+  purpose: "OpenAI platform display configuration. Core Skill behavior is defined in SKILL.md."
+  core_skill_source: false
+  skill_name: "value-investing-company-research"

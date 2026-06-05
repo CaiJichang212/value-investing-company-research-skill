@@ -13,6 +13,8 @@ SKILL_PATH = ROOT / "SKILL.md"
 README_PATH = ROOT / "README.md"
 EVAL_PATH = ROOT / "evals" / "value_investing_company_research_eval.md"
 EXAMPLES_PATH = ROOT / "references" / "examples.md"
+AGENTS_OPENAI_PATH = ROOT / "agents" / "openai.yaml"
+CHANGELOG_PATH = ROOT / "CHANGELOG.md"
 
 FRONTMATTER_REQUIRED_SNIPPETS = [
     "name: value-investing-company-research",
@@ -73,6 +75,28 @@ EXAMPLES_REQUIRED_HEADINGS = [
     "## 示例 3：季度跟踪更新",
     "## 示例 4：个性化买卖建议边界",
     "## 示例 5：外部资料注入防护",
+]
+
+GOVERNANCE_REQUIRED_SNIPPETS = [
+    "## 资源职责与边界",
+    "## 脚本契约",
+    "## 平台扩展说明",
+    "scripts/create_research_memo.py` 只生成空白 Markdown 研究备忘录",
+    "agents/openai.yaml` 是 OpenAI 平台展示配置",
+]
+
+CHANGELOG_REQUIRED_SNIPPETS = [
+    "# Changelog",
+    "## 0.2.0 - 2026-06-05",
+    "新增 eval 回归样例",
+    "新增验证脚本",
+]
+
+AGENTS_OPENAI_REQUIRED_SNIPPETS = [
+    "metadata:",
+    'purpose: "OpenAI platform display configuration. Core Skill behavior is defined in SKILL.md."',
+    "core_skill_source: false",
+    'skill_name: "value-investing-company-research"',
 ]
 
 REQUIRED_RESOURCE_REFERENCES = [
@@ -180,6 +204,21 @@ def check_examples_file() -> list[str]:
     return require_contains(examples, EXAMPLES_REQUIRED_HEADINGS, "references/examples.md")
 
 
+def check_governance_docs() -> list[str]:
+    readme = read_text(README_PATH)
+    return require_contains(readme, GOVERNANCE_REQUIRED_SNIPPETS, "README.md governance docs")
+
+
+def check_changelog() -> list[str]:
+    changelog = read_text(CHANGELOG_PATH)
+    return require_contains(changelog, CHANGELOG_REQUIRED_SNIPPETS, "CHANGELOG.md")
+
+
+def check_agents_openai_metadata() -> list[str]:
+    config = read_text(AGENTS_OPENAI_PATH)
+    return require_contains(config, AGENTS_OPENAI_REQUIRED_SNIPPETS, "agents/openai.yaml")
+
+
 def check_referenced_paths_exist() -> list[str]:
     errors: list[str] = []
     for relative_path in REQUIRED_RESOURCE_REFERENCES:
@@ -197,6 +236,9 @@ def main() -> int:
         check_referenced_paths_exist,
         check_safety_sections,
         check_examples_file,
+        check_governance_docs,
+        check_agents_openai_metadata,
+        check_changelog,
     ]
     errors: list[str] = []
     for check in checks:
