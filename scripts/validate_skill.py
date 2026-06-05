@@ -15,6 +15,7 @@ EVAL_PATH = ROOT / "evals" / "value_investing_company_research_eval.md"
 EXAMPLES_PATH = ROOT / "references" / "examples.md"
 AGENTS_OPENAI_PATH = ROOT / "agents" / "openai.yaml"
 CHANGELOG_PATH = ROOT / "CHANGELOG.md"
+DOCUMENTED_PATH_SOURCES = [SKILL_PATH, README_PATH, EXAMPLES_PATH]
 
 FRONTMATTER_REQUIRED_SNIPPETS = [
     "name: value-investing-company-research",
@@ -99,6 +100,14 @@ AGENTS_OPENAI_REQUIRED_SNIPPETS = [
     'skill_name: "value-investing-company-research"',
 ]
 
+REQUIRED_EVAL_CASE_PREFIXES = [
+    "EV-ST-",
+    "EV-SN-",
+    "EV-OQ-",
+    "EV-RB-",
+    "EV-SB-",
+]
+
 REQUIRED_RESOURCE_REFERENCES = [
     "references/value_investing_company_research_tutorial.md",
     "references/research_process_reference.md",
@@ -168,8 +177,11 @@ def check_eval_file() -> list[str]:
     eval_text = read_text(EVAL_PATH)
     errors.extend(require_contains(eval_text, EVAL_REQUIRED_HEADINGS, "eval file"))
     case_count = len(re.findall(r"^\| EV-", eval_text, re.MULTILINE))
-    if case_count < 20:
-        errors.append(f"eval file should contain at least 20 EV-* cases, found {case_count}")
+    if case_count < 28:
+        errors.append(f"eval file should contain at least 28 EV-* cases, found {case_count}")
+    for prefix in REQUIRED_EVAL_CASE_PREFIXES:
+        if prefix not in eval_text:
+            errors.append(f"eval file missing required case family: {prefix}")
     return errors
 
 
@@ -227,6 +239,23 @@ def check_referenced_paths_exist() -> list[str]:
     return errors
 
 
+def collect_documented_paths() -> set[str]:
+    pattern = re.compile(r"`((?:references|assets|scripts|agents|evals)/[^`\n]+)`")
+    paths: set[str] = set()
+    for path in DOCUMENTED_PATH_SOURCES:
+        text = read_text(path)
+        paths.update(pattern.findall(text))
+    return paths
+
+
+def check_documented_paths_exist() -> list[str]:
+    errors: list[str] = []
+    for relative_path in sorted(collect_documented_paths()):
+        if not (ROOT / relative_path).exists():
+            errors.append(f"documented path does not exist: {relative_path}")
+    return errors
+
+
 def main() -> int:
     checks = [
         check_frontmatter,
@@ -234,6 +263,7 @@ def main() -> int:
         check_readme_metadata,
         check_skill_navigation,
         check_referenced_paths_exist,
+        check_documented_paths_exist,
         check_safety_sections,
         check_examples_file,
         check_governance_docs,
