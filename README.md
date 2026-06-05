@@ -21,10 +21,13 @@
 
 ```text
 value-investing-company-research-skill/
+  CHANGELOG.md
   SKILL.md
   README.md
   agents/
     openai.yaml
+  evals/
+    value_investing_company_research_eval.md
   references/
     value_investing_company_research_tutorial.md
     research_process_reference.md
@@ -32,6 +35,7 @@ value-investing-company-research-skill/
     checklists.md
     valuation_framework.md
     output_standards.md
+    examples.md
   assets/
     full_research_report_template.md
     company_research_report_template.md
@@ -43,6 +47,7 @@ value-investing-company-research-skill/
     thesis_tracking_template.csv
   scripts/
     create_research_memo.py
+    validate_skill.py
 ```
 
 ## 主要文件说明
