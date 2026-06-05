@@ -37,6 +37,34 @@ metadata:
 9. 输出必须包含反证：什么事实会证明投资论点是错的。
 10. 对个人投资者场景，提醒研究内容仅供教育和分析，不构成个性化证券、税务或法律建议。
 
+## 输出类型决策树
+
+先判断用户需要哪种交付物，再读取对应资源：
+
+| 用户目标 | 输出类型 | 判断规则 |
+|---|---|---|
+| “是否值得研究”“快速看一眼”“初筛” | 60 分钟初筛 | 公司信息有限、用户要快速判断、尚未要求完整估值模型 |
+| “完整研究报告”“公司尽调”“投资论点” | 完整公司研究报告 | 用户需要商业、财务、估值、风险和跟踪闭环 |
+| “估值区间”“内在价值”“安全边际” | 估值备忘录 | 用户重点询问 DCF、Owner Earnings、EPV、SOTP、倍数或三情景估值 |
+| “最新季报”“年度更新”“论点是否仍成立” | 季度/年度跟踪更新 | 用户已有研究论点或要求根据新财报复核 |
+| “比较 A 和 B”“同业比较” | 同业比较研究 | 用户明确比较两家或多家公司 |
+| “能不能买/卖/给仓位” | 教育性研究框架或边界拒绝 | 用户请求个性化证券指令、仓位或保证收益 |
+
+## 资源加载决策表
+
+按需读取资源，不要在任务开始时一次性加载全部文件：
+
+| 场景 | 先读取 | 再读取 | 可复制输出资产 |
+|---|---|---|---|
+| 60 分钟初筛 | `references/research_process_reference.md` | `references/checklists.md` | `assets/quick_screen_template.md` |
+| 完整公司研究报告 | `references/research_workflow.md` | `references/output_standards.md`、`references/checklists.md` | `assets/full_research_report_template.md`、`assets/company_research_report_template.md` |
+| 估值备忘录 | `references/valuation_framework.md` | `references/output_standards.md` | `assets/valuation_assumptions_template.csv`、`assets/valuation_scenarios_template.csv` |
+| 季度/年度跟踪 | `references/research_process_reference.md` | `references/checklists.md` | `assets/quarterly_tracking_template.md`、`assets/thesis_tracking_template.csv` |
+| 学习或方法解释 | `references/value_investing_company_research_tutorial.md` | `references/research_process_reference.md` | 无固定资产 |
+| 输出风格校准 | `references/output_standards.md` | `assets/full_research_report_template.md` 或 `assets/quick_screen_template.md` | 对应任务模板 |
+| 空白备忘录生成 | `scripts/create_research_memo.py` | `README.md` 的脚本契约 | 生成的 Markdown 空白备忘录 |
+| 平台展示配置 | `agents/openai.yaml` | `README.md` 的平台扩展说明 | 无研究输出 |
+
 ## 推荐工作流
 
 ### 1. 明确研究对象与输出类型
@@ -284,10 +312,19 @@ DCF 或现金流估值必须写清楚：
 
 ## 支持文件
 
-- `references/value_investing_company_research_tutorial.md`：完整教程原文。
-- `references/research_process_reference.md`：研究流程、资料优先级和分析要点。
+- `references/value_investing_company_research_tutorial.md`：完整教程原文，用于解释方法论和教学型回答。
+- `references/research_process_reference.md`：快速参考、资料优先级和研究流程摘要，用于初筛或跟踪任务。
+- `references/research_workflow.md`：完整研究执行步骤，用于深度公司研究。
+- `references/checklists.md`：研究审查清单，用于发现价值陷阱、会计风险和反证。
+- `references/valuation_framework.md`：DCF、Owner Earnings、EPV、相对估值、三情景和安全边际方法。
+- `references/output_standards.md`：报告结构、引用口径和输出质量标准。
 - `assets/full_research_report_template.md`：完整研究报告模板。
+- `assets/company_research_report_template.md`：标准公司研究报告模板。
 - `assets/quick_screen_template.md`：60 分钟初筛模板。
 - `assets/quarterly_tracking_template.md`：季度跟踪模板。
-- `assets/checklists.md`：研究、价值陷阱和季度跟踪检查清单。
+- `assets/checklists.md`：可复制到交付物中的研究、价值陷阱和季度跟踪检查清单。
 - `assets/valuation_assumptions_template.csv`：估值假设表模板。
+- `assets/valuation_scenarios_template.csv`：三情景估值表模板。
+- `assets/thesis_tracking_template.csv`：投资论点跟踪表模板。
+- `scripts/create_research_memo.py`：生成空白 Markdown 研究备忘录；不联网、不抓取数据、不估值、不做投资判断。
+- `agents/openai.yaml`：OpenAI 平台展示和默认提示配置；核心行为仍以 `SKILL.md` 为准。

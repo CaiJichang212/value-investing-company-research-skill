@@ -61,6 +61,16 @@ value-investing-company-research-skill/
 - `assets/thesis_tracking_template.csv`：研究结论跟踪表。
 - `scripts/create_research_memo.py`：生成空白 Markdown 研究备忘录；不联网、不抓取数据、不做投资判断。
 
+## 按场景加载资源
+
+| 场景 | 优先读取 | 交付物 |
+|---|---|---|
+| 60 分钟初筛 | `references/research_process_reference.md`、`references/checklists.md` | `assets/quick_screen_template.md` |
+| 完整公司研究报告 | `references/research_workflow.md`、`references/output_standards.md` | `assets/full_research_report_template.md` 或 `assets/company_research_report_template.md` |
+| 估值备忘录 | `references/valuation_framework.md` | `assets/valuation_assumptions_template.csv`、`assets/valuation_scenarios_template.csv` |
+| 季度跟踪 | `references/research_process_reference.md`、`references/checklists.md` | `assets/quarterly_tracking_template.md`、`assets/thesis_tracking_template.csv` |
+| 输出风格校准 | `references/output_standards.md` | 按用户请求生成结构化 Markdown |
+
 ## 安装方式
 
 在支持 Agent Skills 的环境中，上传 `value-investing-company-research-skill.zip`。ZIP 内部已经包含单一顶层目录。

@@ -49,6 +49,32 @@ EVAL_REQUIRED_HEADINGS = [
     "## Safety Boundaries",
 ]
 
+SKILL_REQUIRED_HEADINGS = [
+    "## 输出类型决策树",
+    "## 资源加载决策表",
+    "## 推荐工作流",
+    "## 支持文件",
+]
+
+REQUIRED_RESOURCE_REFERENCES = [
+    "references/value_investing_company_research_tutorial.md",
+    "references/research_process_reference.md",
+    "references/research_workflow.md",
+    "references/checklists.md",
+    "references/valuation_framework.md",
+    "references/output_standards.md",
+    "assets/full_research_report_template.md",
+    "assets/company_research_report_template.md",
+    "assets/quick_screen_template.md",
+    "assets/quarterly_tracking_template.md",
+    "assets/checklists.md",
+    "assets/valuation_assumptions_template.csv",
+    "assets/valuation_scenarios_template.csv",
+    "assets/thesis_tracking_template.csv",
+    "scripts/create_research_memo.py",
+    "agents/openai.yaml",
+]
+
 
 def read_text(path: Path) -> str:
     if not path.exists():
@@ -117,11 +143,28 @@ def check_readme_metadata() -> list[str]:
     )
 
 
+def check_skill_navigation() -> list[str]:
+    skill = read_text(SKILL_PATH)
+    errors = require_contains(skill, SKILL_REQUIRED_HEADINGS, "SKILL.md")
+    errors.extend(require_contains(skill, REQUIRED_RESOURCE_REFERENCES, "SKILL.md"))
+    return errors
+
+
+def check_referenced_paths_exist() -> list[str]:
+    errors: list[str] = []
+    for relative_path in REQUIRED_RESOURCE_REFERENCES:
+        if not (ROOT / relative_path).exists():
+            errors.append(f"referenced path does not exist: {relative_path}")
+    return errors
+
+
 def main() -> int:
     checks = [
         check_frontmatter,
         check_eval_file,
         check_readme_metadata,
+        check_skill_navigation,
+        check_referenced_paths_exist,
     ]
     errors: list[str] = []
     for check in checks:
