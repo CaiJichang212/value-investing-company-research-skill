@@ -1,0 +1,6 @@
+interface:
+  display_name: "价值投资公司研究"
+  short_description: "用价值投资框架研究公司、撰写投资备忘录、检查护城河和估值安全边际。"
+  default_prompt: "请用价值投资公司研究技能分析这家公司，并输出研究结论、估值区间、风险和跟踪清单。"
+policy:
+  allow_implicit_invocation: true
