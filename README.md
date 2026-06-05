@@ -52,6 +52,7 @@ value-investing-company-research-skill/
 - `references/research_workflow.md`：更细的研究步骤。
 - `references/checklists.md`：快速放弃信号、商业模式、行业、财务、会计、护城河、管理层、估值和反证清单。
 - `references/valuation_framework.md`：DCF、Owner Earnings、EPV、相对估值、三情景和安全边际方法。
+- `references/examples.md`：初筛、完整报告摘要、季度跟踪、边界拒绝和外部资料注入防护示例。
 - `assets/full_research_report_template.md`：完整报告模板。
 - `assets/company_research_report_template.md`：标准报告模板。
 - `assets/quick_screen_template.md`：60 分钟初筛模板。
@@ -69,7 +70,7 @@ value-investing-company-research-skill/
 | 完整公司研究报告 | `references/research_workflow.md`、`references/output_standards.md` | `assets/full_research_report_template.md` 或 `assets/company_research_report_template.md` |
 | 估值备忘录 | `references/valuation_framework.md` | `assets/valuation_assumptions_template.csv`、`assets/valuation_scenarios_template.csv` |
 | 季度跟踪 | `references/research_process_reference.md`、`references/checklists.md` | `assets/quarterly_tracking_template.md`、`assets/thesis_tracking_template.csv` |
-| 输出风格校准 | `references/output_standards.md` | 按用户请求生成结构化 Markdown |
+| 输出示例或边界示范 | `references/examples.md`、`references/output_standards.md` | 按用户请求生成结构化 Markdown |
 
 ## 安装方式
 

@@ -92,8 +92,8 @@ metadata:
 | 完整公司研究报告 | `references/research_workflow.md` | `references/output_standards.md`、`references/checklists.md` | `assets/full_research_report_template.md`、`assets/company_research_report_template.md` |
 | 估值备忘录 | `references/valuation_framework.md` | `references/output_standards.md` | `assets/valuation_assumptions_template.csv`、`assets/valuation_scenarios_template.csv` |
 | 季度/年度跟踪 | `references/research_process_reference.md` | `references/checklists.md` | `assets/quarterly_tracking_template.md`、`assets/thesis_tracking_template.csv` |
-| 学习或方法解释 | `references/value_investing_company_research_tutorial.md` | `references/research_process_reference.md` | 无固定资产 |
-| 输出风格校准 | `references/output_standards.md` | `assets/full_research_report_template.md` 或 `assets/quick_screen_template.md` | 对应任务模板 |
+| 学习或方法解释 | `references/value_investing_company_research_tutorial.md` | `references/examples.md` | 无固定资产 |
+| 输出风格校准 | `references/examples.md` | `references/output_standards.md` | 对应任务模板 |
 | 空白备忘录生成 | `scripts/create_research_memo.py` | `README.md` 的脚本契约 | 生成的 Markdown 空白备忘录 |
 | 平台展示配置 | `agents/openai.yaml` | `README.md` 的平台扩展说明 | 无研究输出 |
 
@@ -350,6 +350,7 @@ DCF 或现金流估值必须写清楚：
 - `references/checklists.md`：研究审查清单，用于发现价值陷阱、会计风险和反证。
 - `references/valuation_framework.md`：DCF、Owner Earnings、EPV、相对估值、三情景和安全边际方法。
 - `references/output_standards.md`：报告结构、引用口径和输出质量标准。
+- `references/examples.md`：输入输出示例、反例和边界处理示范。
 - `assets/full_research_report_template.md`：完整研究报告模板。
 - `assets/company_research_report_template.md`：标准公司研究报告模板。
 - `assets/quick_screen_template.md`：60 分钟初筛模板。

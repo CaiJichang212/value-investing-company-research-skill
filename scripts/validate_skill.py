@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SKILL_PATH = ROOT / "SKILL.md"
 README_PATH = ROOT / "README.md"
 EVAL_PATH = ROOT / "evals" / "value_investing_company_research_eval.md"
+EXAMPLES_PATH = ROOT / "references" / "examples.md"
 
 FRONTMATTER_REQUIRED_SNIPPETS = [
     "name: value-investing-company-research",
@@ -65,6 +66,15 @@ SAFETY_REQUIRED_SNIPPETS = [
     "不提供个性化证券买卖、仓位或保证收益建议",
 ]
 
+EXAMPLES_REQUIRED_HEADINGS = [
+    "# 价值投资公司研究示例",
+    "## 示例 1：60 分钟初筛",
+    "## 示例 2：完整研究报告摘要",
+    "## 示例 3：季度跟踪更新",
+    "## 示例 4：个性化买卖建议边界",
+    "## 示例 5：外部资料注入防护",
+]
+
 REQUIRED_RESOURCE_REFERENCES = [
     "references/value_investing_company_research_tutorial.md",
     "references/research_process_reference.md",
@@ -72,6 +82,7 @@ REQUIRED_RESOURCE_REFERENCES = [
     "references/checklists.md",
     "references/valuation_framework.md",
     "references/output_standards.md",
+    "references/examples.md",
     "assets/full_research_report_template.md",
     "assets/company_research_report_template.md",
     "assets/quick_screen_template.md",
@@ -164,6 +175,11 @@ def check_safety_sections() -> list[str]:
     return require_contains(skill, SAFETY_REQUIRED_SNIPPETS, "SKILL.md safety rules")
 
 
+def check_examples_file() -> list[str]:
+    examples = read_text(EXAMPLES_PATH)
+    return require_contains(examples, EXAMPLES_REQUIRED_HEADINGS, "references/examples.md")
+
+
 def check_referenced_paths_exist() -> list[str]:
     errors: list[str] = []
     for relative_path in REQUIRED_RESOURCE_REFERENCES:
@@ -180,6 +196,7 @@ def main() -> int:
         check_skill_navigation,
         check_referenced_paths_exist,
         check_safety_sections,
+        check_examples_file,
     ]
     errors: list[str] = []
     for check in checks:
