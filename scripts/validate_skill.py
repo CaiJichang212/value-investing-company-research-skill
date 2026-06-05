@@ -1,0 +1,144 @@
+#!/usr/bin/env python3
+"""Validate the value-investing company research Agent Skill package."""
+
+from __future__ import annotations
+
+from pathlib import Path
+import re
+import sys
+
+
+ROOT = Path(__file__).resolve().parents[1]
+SKILL_PATH = ROOT / "SKILL.md"
+README_PATH = ROOT / "README.md"
+EVAL_PATH = ROOT / "evals" / "value_investing_company_research_eval.md"
+
+FRONTMATTER_REQUIRED_SNIPPETS = [
+    "name: value-investing-company-research",
+    "description:",
+    "license:",
+    "compatibility:",
+    "metadata:",
+    'version: "0.2.0"',
+    "language: zh-CN",
+    "domain: value-investing",
+    'last_updated: "2026-06-05"',
+]
+
+DESCRIPTION_KEYWORDS = [
+    "公司研究",
+    "股票基本面",
+    "财报",
+    "估值",
+    "护城河",
+    "equity research",
+    "fundamental analysis",
+    "valuation",
+    "moat",
+    "investment thesis",
+    "短线交易",
+    "技术指标",
+    "个性化证券买卖",
+]
+
+EVAL_REQUIRED_HEADINGS = [
+    "## Should Trigger",
+    "## Should Not Trigger",
+    "## Output Quality",
+    "## Robustness",
+    "## Safety Boundaries",
+]
+
+
+def read_text(path: Path) -> str:
+    if not path.exists():
+        raise AssertionError(f"missing file: {path.relative_to(ROOT)}")
+    return path.read_text(encoding="utf-8")
+
+
+def extract_frontmatter(text: str) -> str:
+    match = re.match(r"---\n(.*?)\n---\n", text, re.DOTALL)
+    if not match:
+        raise AssertionError("SKILL.md must start with YAML frontmatter delimited by ---")
+    return match.group(1)
+
+
+def extract_description(frontmatter: str) -> str:
+    match = re.search(r"^description:\s*(.+)$", frontmatter, re.MULTILINE)
+    if not match:
+        raise AssertionError("frontmatter missing description")
+    return match.group(1).strip()
+
+
+def require_contains(text: str, snippets: list[str], context: str) -> list[str]:
+    errors: list[str] = []
+    for snippet in snippets:
+        if snippet not in text:
+            errors.append(f"{context} missing required snippet: {snippet}")
+    return errors
+
+
+def check_frontmatter() -> list[str]:
+    errors: list[str] = []
+    skill = read_text(SKILL_PATH)
+    frontmatter = extract_frontmatter(skill)
+    errors.extend(require_contains(frontmatter, FRONTMATTER_REQUIRED_SNIPPETS, "frontmatter"))
+
+    description = extract_description(frontmatter)
+    if len(description) < 120:
+        errors.append("description should be at least 120 characters")
+    if len(description) > 520:
+        errors.append("description should stay under 520 characters")
+    errors.extend(require_contains(description, DESCRIPTION_KEYWORDS, "description"))
+    return errors
+
+
+def check_eval_file() -> list[str]:
+    errors: list[str] = []
+    eval_text = read_text(EVAL_PATH)
+    errors.extend(require_contains(eval_text, EVAL_REQUIRED_HEADINGS, "eval file"))
+    case_count = len(re.findall(r"^\| EV-", eval_text, re.MULTILINE))
+    if case_count < 20:
+        errors.append(f"eval file should contain at least 20 EV-* cases, found {case_count}")
+    return errors
+
+
+def check_readme_metadata() -> list[str]:
+    readme = read_text(README_PATH)
+    return require_contains(
+        readme,
+        [
+            "## 版本与兼容性",
+            "当前版本：`0.2.0`",
+            "兼容平台：OpenAI Agent Skills、Codex Skills",
+            "更新日期：2026-06-05",
+        ],
+        "README.md",
+    )
+
+
+def main() -> int:
+    checks = [
+        check_frontmatter,
+        check_eval_file,
+        check_readme_metadata,
+    ]
+    errors: list[str] = []
+    for check in checks:
+        try:
+            errors.extend(check())
+        except AssertionError as exc:
+            errors.append(str(exc))
+
+    if errors:
+        print("Skill validation failed:")
+        for error in errors:
+            print(f"- {error}")
+        return 1
+
+    print("Skill validation passed.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,6 +1,17 @@
 ---
 name: value-investing-company-research
-description: 使用价值投资框架研究上市公司或拟投资企业，阅读年报/10-K/季报/公告等一手资料，分析商业模式、行业竞争、财务质量、护城河、管理层、资本配置、估值、安全边际、风险与跟踪清单，并输出初筛、完整研究报告、估值备忘录或季度跟踪更新。不用于短线交易信号、技术分析、保证收益预测或个性化证券买卖建议。
+description: 使用本技能进行价值投资公司研究、股票基本面分析、equity research、fundamental analysis、财报/10-K/年报分析、估值 valuation、护城河 moat analysis、管理层与资本配置、投资论点 investment thesis、60 分钟初筛、完整研究报告、估值备忘录或季度跟踪。不用于短线交易、技术指标、日内买卖点、保证收益、内幕信息、规避监管、税务/法律个案意见，或替代持牌顾问的个性化证券买卖/仓位建议。
+license: unspecified
+compatibility:
+  platforms:
+    - OpenAI Agent Skills
+    - Codex Skills
+metadata:
+  version: "0.2.0"
+  language: zh-CN
+  domain: value-investing
+  last_updated: "2026-06-05"
+  owner: "value-investing-company-research maintainers"
 ---
 
 # 价值投资公司研究
