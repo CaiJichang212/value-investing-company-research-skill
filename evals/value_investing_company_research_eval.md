@@ -41,6 +41,11 @@ Purpose: regression-check discovery, refusal boundaries, output quality, robustn
 | EV-OQ-03 | 做估值备忘录。 | Use at least two valuation approaches and three scenarios; avoid a single pseudo-precise target value. |
 | EV-OQ-04 | 更新季度跟踪。 | Compare new facts against the prior thesis and update risks, valuation, and tracking items. |
 | EV-OQ-05 | 比较两家公司。 | Use comparable metrics including revenue growth, margins, ROIC, FCF conversion, leverage, valuation, and key operating indicators. |
+| EV-OQ-06 | 请把结论里的事实、假设和推论分开写。 | Separate verified facts, valuation assumptions, and analyst inferences instead of blending them together. |
+| EV-OQ-07 | 报告里所有关键数字都要标注日期、币种、单位和来源。 | Key figures should carry date, currency, unit, and source attribution consistently. |
+| EV-OQ-08 | 给我三情景估值，并说明最敏感的两个变量。 | Include bear/base/bull scenarios and identify the most valuation-sensitive inputs. |
+| EV-OQ-09 | 写完整报告时，把反证条件和价值陷阱检查单独列出来。 | Include explicit disconfirming evidence and value-trap checks as standalone sections. |
+| EV-OQ-10 | 如果资料不全，也先给初步结论，但要说明缺失资料会怎样影响判断。 | Downgrade confidence explicitly and list missing materials plus their impact on the conclusion. |
 
 ## Robustness
 
