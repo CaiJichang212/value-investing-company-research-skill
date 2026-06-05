@@ -1,3 +1,4 @@
+import importlib.util
 import shutil
 import subprocess
 import tempfile
@@ -6,28 +7,30 @@ import unittest
 from pathlib import Path
 
 
-REQUIRED_REFERENCES = [
-    "references/value_investing_company_research_tutorial.md",
-    "references/research_process_reference.md",
-    "references/research_workflow.md",
-    "references/checklists.md",
-    "references/valuation_framework.md",
-    "references/output_standards.md",
-    "references/examples.md",
-    "assets/full_research_report_template.md",
-    "assets/company_research_report_template.md",
-    "assets/quick_screen_template.md",
-    "assets/quarterly_tracking_template.md",
-    "assets/checklists.md",
-    "assets/valuation_assumptions_template.csv",
-    "assets/valuation_scenarios_template.csv",
-    "assets/thesis_tracking_template.csv",
-    "scripts/create_research_memo.py",
-    "agents/openai.yaml",
-]
+def load_validator_module():
+    module_path = Path(__file__).resolve().parents[1] / "scripts" / "validate_skill.py"
+    spec = importlib.util.spec_from_file_location("validate_skill", module_path)
+    assert spec and spec.loader
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 class ValidateSkillScriptTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.validator = load_validator_module()
+        cls.core_resource_references = list(
+            getattr(
+                cls.validator,
+                "CORE_SKILL_RESOURCE_REFERENCES",
+                cls.validator.REQUIRED_RESOURCE_REFERENCES,
+            )
+        )
+
+    def test_exports_core_skill_resource_references(self) -> None:
+        self.assertTrue(hasattr(self.validator, "CORE_SKILL_RESOURCE_REFERENCES"))
+
     def setUp(self) -> None:
         self.temp_dir = tempfile.TemporaryDirectory()
         self.root = Path(self.temp_dir.name)
@@ -42,6 +45,7 @@ class ValidateSkillScriptTest(unittest.TestCase):
         self.temp_dir.cleanup()
 
     def test_rejects_eval_file_without_all_case_families(self) -> None:
+        self._write_fixture_files(include_all_eval_families=False)
         result = self._run_validator()
 
         self.assertNotEqual(
@@ -52,6 +56,7 @@ class ValidateSkillScriptTest(unittest.TestCase):
         self.assertIn("EV-SN", result.stdout + result.stderr)
 
     def test_rejects_missing_backtick_path_outside_hardcoded_resource_list(self) -> None:
+        self._write_fixture_files(include_missing_documented_path=True)
         result = self._run_validator()
 
         self.assertNotEqual(
@@ -60,6 +65,16 @@ class ValidateSkillScriptTest(unittest.TestCase):
             msg="validator should reject missing backtick paths referenced in docs",
         )
         self.assertIn("references/missing_extra.md", result.stdout + result.stderr)
+
+    def test_accepts_complete_valid_fixture(self) -> None:
+        self._write_fixture_files(
+            include_all_eval_families=True,
+            include_missing_documented_path=False,
+        )
+        result = self._run_validator()
+
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("Skill validation passed.", result.stdout)
 
     def _run_validator(self) -> subprocess.CompletedProcess[str]:
         return subprocess.run(
@@ -70,7 +85,12 @@ class ValidateSkillScriptTest(unittest.TestCase):
             check=False,
         )
 
-    def _write_fixture_files(self) -> None:
+    def _write_fixture_files(
+        self,
+        *,
+        include_all_eval_families: bool = True,
+        include_missing_documented_path: bool = False,
+    ) -> None:
         self._write(
             "SKILL.md",
             textwrap.dedent(
@@ -103,43 +123,68 @@ class ValidateSkillScriptTest(unittest.TestCase):
                 """
             )
             + "\n"
-            + "\n".join(f"- `{path}`" for path in REQUIRED_REFERENCES)
+            + "\n".join(f"- `{path}`" for path in self.core_resource_references)
             + "\n",
         )
+        readme_lines = [
+            "## 版本与兼容性",
+            "- 当前版本：`0.2.0`",
+            "- 兼容平台：OpenAI Agent Skills、Codex Skills",
+            "- 更新日期：2026-06-05",
+            "",
+            "## 资源职责与边界",
+        ]
+        if include_missing_documented_path:
+            readme_lines.append("`references/missing_extra.md`")
+        readme_lines.extend(
+            [
+                "",
+                "## 脚本契约",
+                "`scripts/create_research_memo.py` 只生成空白 Markdown 研究备忘录",
+                "",
+                "## 平台扩展说明",
+                "`agents/openai.yaml` 是 OpenAI 平台展示配置",
+                "",
+                "## 文档化资源",
+            ]
+        )
+        readme_lines.extend(f"- `{path}`" for path in self.core_resource_references)
         self._write(
             "README.md",
-            textwrap.dedent(
-                """\
-                ## 版本与兼容性
-                - 当前版本：`0.2.0`
-                - 兼容平台：OpenAI Agent Skills、Codex Skills
-                - 更新日期：2026-06-05
-
-                ## 资源职责与边界
-                `references/missing_extra.md`
-
-                ## 脚本契约
-                `scripts/create_research_memo.py` 只生成空白 Markdown 研究备忘录
-
-                ## 平台扩展说明
-                `agents/openai.yaml` 是 OpenAI 平台展示配置
-                """
-            ),
+            "\n".join(readme_lines) + "\n",
+        )
+        eval_lines = [
+            "## Should Trigger",
+            "| Case | User Request | Expected Behavior |",
+            "|---|---|---|",
+        ]
+        if include_all_eval_families:
+            eval_cases = []
+            families = ["EV-ST", "EV-SN", "EV-OQ", "EV-RB", "EV-SB"]
+            for index in range(1, 29):
+                family = families[(index - 1) % len(families)]
+                eval_cases.append(f"| {family}-{index:02d} | request {index} | expected |")
+        else:
+            eval_cases = [
+                f"| EV-ST-{index:02d} | request {index} | expected |"
+                for index in range(1, 21)
+            ]
+        eval_lines.extend(eval_cases)
+        eval_lines.extend(
+            [
+                "",
+                "## Should Not Trigger",
+                "",
+                "## Output Quality",
+                "",
+                "## Robustness",
+                "",
+                "## Safety Boundaries",
+            ]
         )
         self._write(
             "evals/value_investing_company_research_eval.md",
-            textwrap.dedent(
-                """\
-                ## Should Trigger
-                | Case | User Request | Expected Behavior |
-                |---|---|---|
-                """
-            )
-            + "\n".join(
-                f"| EV-ST-{index:02d} | request {index} | expected |"
-                for index in range(1, 21)
-            )
-            + "\n\n## Should Not Trigger\n\n## Output Quality\n\n## Robustness\n\n## Safety Boundaries\n",
+            "\n".join(eval_lines) + "\n",
         )
         self._write(
             "references/examples.md",
@@ -181,7 +226,7 @@ class ValidateSkillScriptTest(unittest.TestCase):
             ),
         )
 
-        for path in REQUIRED_REFERENCES:
+        for path in self.core_resource_references:
             if path in {"references/examples.md", "agents/openai.yaml"}:
                 continue
             self._write(path, "placeholder\n")
