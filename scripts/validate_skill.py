@@ -108,7 +108,8 @@ REQUIRED_EVAL_CASE_PREFIXES = [
     "EV-SB-",
 ]
 
-REQUIRED_RESOURCE_REFERENCES = [
+# Canonical core resources that SKILL.md must navigate to and that must exist on disk.
+CORE_SKILL_RESOURCE_REFERENCES = [
     "references/value_investing_company_research_tutorial.md",
     "references/research_process_reference.md",
     "references/research_workflow.md",
@@ -127,6 +128,9 @@ REQUIRED_RESOURCE_REFERENCES = [
     "scripts/create_research_memo.py",
     "agents/openai.yaml",
 ]
+
+# Backward-compatible alias for older tests or callers.
+REQUIRED_RESOURCE_REFERENCES = CORE_SKILL_RESOURCE_REFERENCES
 
 
 def read_text(path: Path) -> str:
@@ -202,7 +206,7 @@ def check_readme_metadata() -> list[str]:
 def check_skill_navigation() -> list[str]:
     skill = read_text(SKILL_PATH)
     errors = require_contains(skill, SKILL_REQUIRED_HEADINGS, "SKILL.md")
-    errors.extend(require_contains(skill, REQUIRED_RESOURCE_REFERENCES, "SKILL.md"))
+    errors.extend(require_contains(skill, CORE_SKILL_RESOURCE_REFERENCES, "SKILL.md"))
     return errors
 
 
@@ -233,7 +237,7 @@ def check_agents_openai_metadata() -> list[str]:
 
 def check_referenced_paths_exist() -> list[str]:
     errors: list[str] = []
-    for relative_path in REQUIRED_RESOURCE_REFERENCES:
+    for relative_path in CORE_SKILL_RESOURCE_REFERENCES:
         if not (ROOT / relative_path).exists():
             errors.append(f"referenced path does not exist: {relative_path}")
     return errors
